@@ -8,6 +8,7 @@ Google Play に Android 版を出すための手順と、Play Console に入れ�
 |---|---|---|
 | パッケージ名 | `com.companyname.kakeiboapp`（ほかの公開中のアプリと同じ形。Play Console に作成済み） | `KakeiboApp.csproj` |
 | 形式 | Play には AAB（Android App Bundle）を出します。`build_aab.sh` が作ります | `.claude/skills/store-release/scripts/build_aab.sh` |
+| 最小 API レベル | minSdk 24（Android 7.0）。Play の「自動保護」は 24 以上でないと AAB を受け付けません | `KakeiboApp.csproj` の `SupportedOSPlatformVersion` |
 | 対象 API レベル | targetSdk 36（Android 16）。2026年8月31日からの新規アプリと更新の条件を満たします | .NET 10 の既定 |
 | 16 KB ページ | 64 ビットのネイティブライブラリ（SQLite を含む）はすべて 16 KB 境界にそろっています | 確認済み（2.13） |
 | 権限 | 生体認証、ネットワーク状態、インターネット（リンクを開くため）、古い Android でのバックアップ保存（Android 9 / 12 以下だけ） | `Platforms/Android/AndroidManifest.xml` |

@@ -31,7 +31,11 @@ bash .claude/skills/store-release/scripts/build_aab.sh
 
 A clean Release build as an .aab, signed with the upload key (the android-release keystore, same
 settings and password handling), checked against `KAKEIBO_CERT_SHA256`. Last line: the .aab's path.
-The user uploads it in Play Console (testing track or production). A new personal developer account
+The user uploads it in Play Console (testing track or production). Claude in Chrome can upload it too, though
+`file_upload` takes at most ~10 MB per call: `split -b 7000000` the .aab into `bin/aabparts/` (ignored), add a
+plain `<input type=file>` to the release page with JS that keeps each chosen file, upload the parts to it one call
+each, join them into one `File` in the page, check its SHA-256 against `shasum -a 256`, and put it into Play's
+`input[accept=".aab"]` with a `DataTransfer` and a `change` event. (A fetch from localhost is blocked by the page.) A new personal developer account
 must run a closed test with 12 testers for 14 days before production (docs/ANDROID_RELEASE.md).
 
 ## App Store
