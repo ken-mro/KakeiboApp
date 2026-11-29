@@ -16,6 +16,7 @@ App Store に iOS 版を出すための手順と、App Store Connect に入れ�
 | 輸出コンプライアンス | `ITSAppUsesNonExemptEncryption` = false（独自の暗号化なし） | `Info.plist` |
 | プライバシーマニフェスト | トラッキングなし、収集するデータなし。使っている API の理由（ファイルの日時、起動からの時間、空き容量、設定の保存） | `Platforms/iOS/Resources/PrivacyInfo.xcprivacy` |
 | プライバシーポリシー | [PRIVACY.md](PRIVACY.md) | `docs/PRIVACY.md` |
+| Release ビルド | AOT・トリムを含む Release ビルドが通ることを確認済み（2.13、署名なし） | |
 | 利用規約 | [TERMS.md](TERMS.md)。App Store Connect の使用許諾契約は Apple の標準のままにします | `docs/TERMS.md` |
 | アプリ内のリンク | 設定の「このアプリについて」に、利用規約・プライバシーポリシー・お問い合わせ | `Views/SettingPage.xaml`、`Services/AppLinks.cs` |
 | 外部への送信なし | Syncfusion のコントロールが持つ利用状況の送信（Application Insights へ端末名などを送る）を起動時に止めています | `MauiProgram.cs` |
@@ -54,11 +55,11 @@ App Store に iOS 版を出すための手順と、App Store Connect に入れ�
 3. **IPA を作る**：
 
    ```bash
-   dotnet publish KakeiboApp.csproj -f net10.0-ios -c Release -p:CodesignProvision="KakeiboApp App Store"
+   bash .claude/skills/store-release/scripts/build_ipa.sh
    ```
 
-   `bin/Release/net10.0-ios/ios-arm64/publish/KakeiboApp.ipa` ができます。
-4. **アップロードする**：Mac App Store の [Transporter](https://apps.apple.com/jp/app/transporter/id1450874784) に IPA をドラッグして「配信」します。数分〜数十分で App Store Connect の「TestFlight」にビルドが出ます。
+   プロファイルと証明書を確かめてからビルドし、IPA の中のバンドル ID・バージョン・配布用の署名を確かめます。`bin/Release/net10.0-ios/ios-arm64/publish/KakeiboApp.ipa` ができます（中身は `dotnet publish KakeiboApp.csproj -f net10.0-ios -c Release -p:CodesignProvision="KakeiboApp App Store"` です）。
+4. **アップロードする**：Mac App Store の [Transporter](https://apps.apple.com/jp/app/transporter/id1450874784) に IPA をドラッグして「配信」します。App Store Connect の API キー（「ユーザとアクセス」→「統合」）を作って `~/.appstoreconnect/private_keys/` に置き、`KAKEIBO_ASC_KEY_ID` と `KAKEIBO_ASC_ISSUER_ID` を設定すれば、`build_ipa.sh --upload` でもアップロードできます。数分〜数十分で App Store Connect の「TestFlight」にビルドが出ます。
 5. **TestFlight で確かめる**：実機で起動、使い方、記録の追加、Face ID、バックアップと復元を確認します。シミュレータでは確認できないタップの操作（「＋ つける」のスライド、数字キーボードの「次へ」「完了」）も、ここで確かめます。
 6. **審査に出す**：App Store Connect のバージョンのページでビルドを選び、「審査用に追加」→「審査へ提出」します。
 
@@ -83,7 +84,7 @@ App Store に iOS 版を出すための手順と、App Store Connect に入れ�
 
 - サポート URL：`https://github.com/ken-mro/KakeiboApp/issues`
 - 著作権：例 `2026 ken_mro`
-- スクリーンショット：iPhone は 6.9 インチ（1320×2868 など）、iPad は 13 インチ（2064×2752 など）が必要です。シミュレータの「iPhone 17 Pro Max」と「iPad Pro 13-inch (M5)」で、記録を入れた画面を撮ると、そのままの大きさで使えます。
+- スクリーンショット：iPhone は 6.9 インチ（1320×2868）、iPad は 13 インチ（2064×2752）が必要です。`docs/store/ios/` に、見本のデータで撮ったホーム画面があります（`iphone-01-home.png`、`ipad-01-home.png`）。ほかの画面（予算、生活費の一覧、貯金の内訳、記録の入力）は、シミュレータの「iPhone 17 Pro Max」と「iPad Pro 13-inch (M5)」で開いて ⌘S で撮ると、そのままの大きさで使えます。撮り方は `.claude/skills/store-release/SKILL.md` にあります。
 - App Review に関する情報：ログインはありません。メモ欄に例えば「アカウントは不要です。生体認証は設定で任意にオンにする機能で、オフのままでもすべての機能を使えます。」と書きます。
 
 ### ストアの表示（案）
