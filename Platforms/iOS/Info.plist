@@ -22,7 +22,7 @@
 	<key>XSAppIconAssets</key>
 	<string>Assets.xcassets/appicon.appiconset</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>家計簿を開くときの本人確認に Face ID を使います。</string>
+	<string>パンパン家計簿を開くときの本人確認に Face ID を使います。</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>ja</string>
 	<key>CFBundleLocalizations</key>

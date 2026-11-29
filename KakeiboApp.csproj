@@ -25,7 +25,7 @@
 		<Nullable>enable</Nullable>
 
 		<!-- Display name -->
-		<ApplicationTitle>家計簿</ApplicationTitle>
+		<ApplicationTitle>パンパン家計簿</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.kakeiboapp</ApplicationId>

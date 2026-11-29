@@ -12,7 +12,7 @@ App Store に iOS 版を出すための手順と、App Store Connect に入れ�
 | 対応 OS | iOS 15.0 以上、iPhone だけ（iPhone Duo を含む。iPad では iPhone 用の表示で動きます） | `KakeiboApp.csproj`、`Platforms/iOS/Info.plist` |
 | アイコン・起動画面 | ぶたの貯金箱のアイコン（1024px を含む）と起動画面 | `Resources/AppIcon`、`Resources/Splash` |
 | 画面の仕組み | iOS 27 で必須の UIScene に対応 | `Platforms/iOS/SceneDelegate.cs`、`Info.plist` |
-| Face ID の説明文 | 「家計簿を開くときの本人確認に Face ID を使います。」 | `Info.plist` |
+| Face ID の説明文 | 「パンパン家計簿を開くときの本人確認に Face ID を使います。」 | `Info.plist` |
 | 輸出コンプライアンス | `ITSAppUsesNonExemptEncryption` = false（独自の暗号化なし） | `Info.plist` |
 | プライバシーマニフェスト | トラッキングなし、収集するデータなし。使っている API の理由（ファイルの日時、起動からの時間、空き容量、設定の保存） | `Platforms/iOS/Resources/PrivacyInfo.xcprivacy` |
 | プライバシーポリシー | [PRIVACY.md](PRIVACY.md) | `docs/PRIVACY.md` |
@@ -89,9 +89,9 @@ App Store に iOS 版を出すための手順と、App Store Connect に入れ�
 
 ### ストアの表示（案）
 
-- 名前：`家計簿 - 今月使えるお金がわかる`（30文字まで。「家計簿」だけはほかのアプリと重なるおそれがあります）
-- サブタイトル：`残りのお金と1日あたりがひと目で`（30文字まで）
-- キーワード：`家計簿,節約,予算,貯金,生活費,固定費,支出,お小遣い,やりくり,シンプル`（100文字まで）
+- 名前：`パンパン家計簿`（30文字まで。App Store の中でほかのアプリと重なってはいけません）
+- サブタイトル：`今月あといくら使える？がひと目で`（30文字まで）
+- キーワード：`家計,節約,予算,貯金,生活費,固定費,支出,お小遣い,やりくり,シンプル`（100文字まで）
 - 説明文：
 
   ```text
