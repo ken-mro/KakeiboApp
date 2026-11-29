@@ -182,6 +182,17 @@ public static class BudgetCalculator
     }
 
     /// <summary>
+    /// 予算を決めるの「先月の予算をコピー」で入力欄に入れる金額。<paramref name="current"/> は入力欄の種類と金額
+    /// (空欄は 0)で、前月に予算がある種類だけを前月の金額にする。前月に予算がない種類と、すでに同じ金額の種類は含めない。
+    /// </summary>
+    public static List<(string Name, decimal Amount)> BudgetsToCopy(
+        IEnumerable<(string Name, decimal Amount)> current, IReadOnlyDictionary<string, decimal> previous) =>
+        current
+            .Where(x => previous.TryGetValue(x.Name, out var amount) && amount > 0 && x.Amount != amount)
+            .Select(x => (x.Name, previous[x.Name]))
+            .ToList();
+
+    /// <summary>
     /// 特別出費の日付の初期値。選択月が今月なら今日、それ以外は選択月の 1 日。
     /// </summary>
     public static DateTime DefaultSpecialExpenseDate(DateTime month, DateTime today) =>

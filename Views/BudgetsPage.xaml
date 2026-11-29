@@ -103,6 +103,15 @@
                     </VerticalStackLayout>
                 </Border>
 
+                <!--  The previous month's budgets, filled in until 保存  -->
+                <Button
+                    Margin="4,0,0,-4"
+                    Command="{Binding CopyPreviousCommand}"
+                    HorizontalOptions="Start"
+                    IsVisible="{Binding CanCopyPrevious}"
+                    Style="{StaticResource SmallOutlineButton}"
+                    Text="{Binding CopyPreviousText}" />
+
                 <!--  One amount per kind  -->
                 <Border Padding="20,8" Style="{StaticResource Card}">
                     <VerticalStackLayout x:Name="lines" BindableLayout.ItemsSource="{Binding Lines}">
