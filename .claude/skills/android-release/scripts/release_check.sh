@@ -88,7 +88,8 @@ alive() {
 }
 
 # The first launch of a release build takes a few seconds; a crash in the theme or the first page shows by then.
-$A shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+# --pct-syskeys 0: on an emulator without hardware keys monkey otherwise aborts before it launches anything.
+$A shell monkey --pct-syskeys 0 -p "$PACKAGE" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 sleep 15
 alive launch
 # A fresh install shows 使い方 first.
