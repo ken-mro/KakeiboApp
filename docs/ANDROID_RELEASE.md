@@ -6,7 +6,7 @@ Google Play に Android 版を出すための手順と、Play Console に入れ�
 
 | 項目 | 内容 | 場所 |
 |---|---|---|
-| パッケージ名 | `com.companyname.kakeiboapp`（下の「パッケージ名」を参照） | `KakeiboApp.csproj` |
+| パッケージ名 | `com.companyname.kakeiboapp`（ほかの公開中のアプリと同じ形。Play Console に作成済み） | `KakeiboApp.csproj` |
 | 形式 | Play には AAB（Android App Bundle）を出します。`build_aab.sh` が作ります | `.claude/skills/store-release/scripts/build_aab.sh` |
 | 対象 API レベル | targetSdk 36（Android 16）。2026年8月31日からの新規アプリと更新の条件を満たします | .NET 10 の既定 |
 | 16 KB ページ | 64 ビットのネイティブライブラリ（SQLite を含む）はすべて 16 KB 境界にそろっています | 確認済み（2.13） |
@@ -30,7 +30,7 @@ Play では、パッケージ名をあとから変えられません。どちら
 ## 最初の1回だけ
 
 1. **デベロッパー アカウントを作る**：[Play Console](https://play.google.com/console/signup) で登録します。登録料は 25 米ドル（1回だけ）で、本人確認（身分証）と、Android 端末を持っていることの確認があります。
-2. **個人アカウントのテスト期間**：2023年11月13日以降に作った個人アカウントでは、製品版の前に**クローズド テストを 12 人以上で 14 日間続ける**必要があります（[Google のヘルプ](https://support.google.com/googleplay/android-developer/answer/14151465)）。家族や友人に Google アカウントのメールアドレスを聞いて、テスターに入れてもらいます。14 日が過ぎたら、ダッシュボードから「製品版へのアクセス」を申し込みます。
+2. **個人アカウントのテスト期間**：個人アカウントでは、新しいアプリを製品版にする前に**クローズド テストを 12 人以上で 14 日間続ける**必要があります。このアカウントはほかのアプリを公開済みですが、このアプリのダッシュボードでも求められました（[Google のヘルプ](https://support.google.com/googleplay/android-developer/answer/14151465)）。家族や友人に Google アカウントのメールアドレスを聞いて、テスターに入れてもらいます。14 日が過ぎたら、ダッシュボードから「製品版へのアクセス」を申し込みます。
 3. **アプリを作る**：「アプリを作成」で次のように入れます。
    - アプリ名：下の「ストアの表示」
    - デフォルトの言語：日本語

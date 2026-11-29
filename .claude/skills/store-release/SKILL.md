@@ -60,7 +60,7 @@ The store images in `docs/store/` were taken with sample data, never the user's 
 - iOS simulator: the db goes to the app container's `Documents/`, the preference with
   `xcrun simctl spawn <udid> defaults write com.kenmro.kakeiboapp LastSeenGuideVersion <version>`,
   `simctl status_bar override --time 9:41`, `simctl io screenshot`. iPhone 17 Pro Max gives the 6.9"
-  size (1320×2868), iPad Pro 13-inch the 13" size (2064×2752). Moving between screens needs taps, which
+  size (1320×2868); the app is iPhone-only, so no iPad screenshots. Moving between screens needs taps, which
   only work in an attended session (the simulator tool) or by the user (⌘S in the simulator).
 
 ## Report

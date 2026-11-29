@@ -9,7 +9,7 @@ App Store に iOS 版を出すための手順と、App Store Connect に入れ�
 | Bundle ID | `com.kenmro.kakeiboapp`（iOS だけ。Android は `com.companyname.kakeiboapp` のまま） | `KakeiboApp.csproj` |
 | バージョン | `ApplicationDisplayVersion`（例 2.10）と `ApplicationVersion`（ビルド番号、例 12）。Android と共通 | `KakeiboApp.csproj` |
 | Release の署名 | 実機（`ios-arm64`）向けに `Apple Distribution` 証明書で署名 | `KakeiboApp.csproj` |
-| 対応 OS | iOS 15.0 以上、iPhone と iPad | `KakeiboApp.csproj`、`Platforms/iOS/Info.plist` |
+| 対応 OS | iOS 15.0 以上、iPhone だけ（iPhone Duo を含む。iPad では iPhone 用の表示で動きます） | `KakeiboApp.csproj`、`Platforms/iOS/Info.plist` |
 | アイコン・起動画面 | ぶたの貯金箱のアイコン（1024px を含む）と起動画面 | `Resources/AppIcon`、`Resources/Splash` |
 | 画面の仕組み | iOS 27 で必須の UIScene に対応 | `Platforms/iOS/SceneDelegate.cs`、`Info.plist` |
 | Face ID の説明文 | 「家計簿を開くときの本人確認に Face ID を使います。」 | `Info.plist` |
@@ -84,7 +84,7 @@ App Store に iOS 版を出すための手順と、App Store Connect に入れ�
 
 - サポート URL：`https://github.com/ken-mro/KakeiboApp/issues`
 - 著作権：例 `2026 ken_mro`
-- スクリーンショット：iPhone は 6.9 インチ（1320×2868）、iPad は 13 インチ（2064×2752）が必要です。`docs/store/ios/` に、見本のデータで撮ったホーム画面があります（`iphone-01-home.png`、`ipad-01-home.png`）。ほかの画面（予算、生活費の一覧、貯金の内訳、記録の入力）は、シミュレータの「iPhone 17 Pro Max」と「iPad Pro 13-inch (M5)」で開いて ⌘S で撮ると、そのままの大きさで使えます。撮り方は `.claude/skills/store-release/SKILL.md` にあります。
+- スクリーンショット：iPhone 専用なので、6.9 インチ（1320×2868）だけが必要です。`docs/store/ios/` に、見本のデータで撮ったホーム画面があります（`iphone-01-home.png`）。ほかの画面（予算、生活費の一覧、貯金の内訳、記録の入力）は、シミュレータの「iPhone 17 Pro Max」で開いて ⌘S で撮ると、そのままの大きさで使えます。撮り方は `.claude/skills/store-release/SKILL.md` にあります。
 - App Review に関する情報：ログインはありません。メモ欄に例えば「アカウントは不要です。生体認証は設定で任意にオンにする機能で、オフのままでもすべての機能を使えます。」と書きます。
 
 ### ストアの表示（案）
