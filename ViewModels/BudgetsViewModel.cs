@@ -80,12 +80,23 @@ public partial class BudgetsViewModel(EntryService service, SettingPreferences s
 
     public string SplitText => $"残りを空欄の{Lines.Count(l => l.IsBlank)}種類に分ける";
 
+    /// <summary>The previous month's budgets, kinds without one left out: what 「先月の予算をコピー」 fills in.</summary>
+    Dictionary<string, decimal> _previousBudgets = [];
+
+    List<(string Name, decimal Amount)> BudgetsToCopy() =>
+        BudgetCalculator.BudgetsToCopy(Lines.Select(l => (l.Name, l.Amount)), _previousBudgets);
+
+    public bool CanCopyPrevious => BudgetsToCopy().Count > 0;
+
+    public string CopyPreviousText => $"{Month.AddMonths(-1).Month}月の予算をコピー";
+
     void Recalculate()
     {
         foreach (var name in new[]
                  {
                      nameof(HasTotal), nameof(SumText), nameof(UnallocatedText), nameof(UnallocatedColor),
                      nameof(LeftOverText), nameof(LeftOverColor), nameof(CanUseAvailable), nameof(CanSplit), nameof(SplitText),
+                     nameof(CanCopyPrevious),
                  })
         {
             OnPropertyChanged(name);
@@ -98,6 +109,7 @@ public partial class BudgetsViewModel(EntryService service, SettingPreferences s
         {
             var summary = await service.SummarizeAsync(Month, settings.RecordsTotalRemainingToThisMonth);
             _available = summary.UsableMoney + summary.LivingOff;
+            _previousBudgets = await service.GetBudgetsAsync(Month.AddMonths(-1));
             Lines.Clear();
             foreach (var b in summary.Budgets)
             {
@@ -113,6 +125,7 @@ public partial class BudgetsViewModel(EntryService service, SettingPreferences s
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(AvailableText));
         OnPropertyChanged(nameof(UseAvailableText));
+        OnPropertyChanged(nameof(CopyPreviousText));
         Recalculate();
     }
 
@@ -128,6 +141,31 @@ public partial class BudgetsViewModel(EntryService service, SettingPreferences s
         var share = BudgetCalculator.EvenShare(Unallocated, blanks.Count);
         if (share <= 0) return;
         foreach (var line in blanks) line.AmountText = MoneyFormat.ForInput(share);
+    }
+
+    /// <summary>
+    /// Fills in the previous month's budgets, for the kinds it has one for; the others keep what is typed.
+    /// Nothing is saved until 保存, so it is only asked first when it changes an amount already typed.
+    /// </summary>
+    [RelayCommand]
+    async Task CopyPreviousAsync()
+    {
+        var copies = BudgetsToCopy();
+        if (copies.Count == 0) return;
+        var previous = Month.AddMonths(-1).Month;
+        var overwritten = copies.Where(c => !Lines.First(l => l.Name == c.Name).IsBlank).Select(c => c.Name).ToList();
+        if (overwritten.Count > 0 && !await Shell.Current.DisplayAlertAsync(
+                $"{previous}月の予算をコピーしますか？",
+                $"{string.Join("・", overwritten)}の金額が{previous}月の金額に変わります。保存するまでは確定しません。",
+                "コピーする", "やめる"))
+        {
+            return;
+        }
+        foreach (var (name, amount) in copies)
+        {
+            Lines.First(l => l.Name == name).AmountText = MoneyFormat.ForInput(amount);
+        }
+        SemanticScreenReader.Default.Announce($"{previous}月の予算を入れました。保存すると確定します");
     }
 
     [RelayCommand]

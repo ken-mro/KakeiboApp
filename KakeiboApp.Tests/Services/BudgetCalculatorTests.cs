@@ -408,6 +408,21 @@ public class BudgetCalculatorTests
             Assert.Equal(share, BudgetCalculator.EvenShare(unallocated, count));
 
         [Fact]
+        public void BudgetsToCopy_FillsBlanksChangesDifferentAmountsAndKeepsTheRest()
+        {
+            var current = new[] { ("食費", 0m), ("娯楽", 8000m), ("車", 5000m), ("日用品", 3000m) };
+            var previous = new Dictionary<string, decimal> { ["食費"] = 40000, ["娯楽"] = 10000, ["車"] = 5000 };
+
+            Assert.Equal(
+                [("食費", 40000m), ("娯楽", 10000m)],
+                BudgetCalculator.BudgetsToCopy(current, previous));
+        }
+
+        [Fact]
+        public void BudgetsToCopy_IsEmptyWithoutPreviousBudgets() =>
+            Assert.Empty(BudgetCalculator.BudgetsToCopy([("食費", 30000m)], new Dictionary<string, decimal>()));
+
+        [Fact]
         public void KeepsBudgetsOfKindsThePreviousMonthHasNoneFor()
         {
             var budgets = new[] { new MonthlyBudget { Id = 1, Date = October, Category = Food, Amount = 30000 } };
