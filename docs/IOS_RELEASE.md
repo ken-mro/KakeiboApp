@@ -84,7 +84,7 @@ App Store に iOS 版を出すための手順と、App Store Connect に入れ�
 
 - サポート URL：`https://github.com/ken-mro/KakeiboApp/issues`
 - 著作権：例 `2026 ken_mro`
-- スクリーンショット：iPhone 専用なので、6.9 インチ（1320×2868）だけが必要です。`docs/store/ios/` に、見本のデータで撮ったホーム画面があります（`iphone-01-home.png`）。ほかの画面（予算、生活費の一覧、貯金の内訳、記録の入力）は、シミュレータの「iPhone 17 Pro Max」で開いて ⌘S で撮ると、そのままの大きさで使えます。撮り方は `.claude/skills/store-release/SKILL.md` にあります。
+- スクリーンショット：iPhone 専用なので、App Store Connect が求めるのは iPhone の 6.1 / 6.3 インチ（1206×2622 または 1179×2556）だけです。`docs/store/ios/iphone61-01-home.png` が見本のデータで撮ったホーム画面です（`iphone-01-home.png` は 6.9 インチの 1320×2868 で、そのままでは受け付けられません）。ほかの画面（予算、生活費の一覧、貯金の内訳、記録の入力）は、シミュレータの「iPhone 17」で開いて ⌘S で撮ると、1206×2622 のまま使えます。撮り方は `.claude/skills/store-release/SKILL.md` にあります。
 - App Review に関する情報：ログインはありません。メモ欄に例えば「アカウントは不要です。生体認証は設定で任意にオンにする機能で、オフのままでもすべての機能を使えます。」と書きます。
 
 ### ストアの表示（案）
