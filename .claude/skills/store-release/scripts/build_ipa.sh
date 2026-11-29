@@ -76,7 +76,9 @@ info() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Info.plist"; }
 [ "$(info CFBundleIdentifier)" = "$BUNDLE" ] || { echo "FAIL: the .ipa is $(info CFBundleIdentifier), not $BUNDLE"; exit 1; }
 [ "$(info CFBundleVersion)" = "$CODE" ] && [ "$(info CFBundleShortVersionString)" = "$NAME" ] \
   || { echo "FAIL: the .ipa is $(info CFBundleShortVersionString) ($(info CFBundleVersion)), not $NAME ($CODE)"; exit 1; }
-codesign -dvv "$APP" 2>&1 | grep -q "Authority=Apple Distribution" || { echo "FAIL: the .ipa is not signed for distribution"; exit 1; }
+# Read whole, then searched: grep -q stops reading early, and pipefail would count codesign's broken pipe as a failure.
+SIGNATURE=$(codesign -dvv "$APP" 2>&1 || true)
+case "$SIGNATURE" in *"Authority=Apple Distribution"*) ;; *) echo "FAIL: the .ipa is not signed for distribution"; exit 1 ;; esac
 echo "ipa built: $(du -h "$IPA" | cut -f1), $BUNDLE $NAME ($CODE), from $(git rev-parse --short HEAD)"
 
 if [ "$UPLOAD" = true ]; then
