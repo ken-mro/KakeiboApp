@@ -49,6 +49,9 @@ Needs the Apple Distribution certificate and the "KakeiboApp App Store" profile 
 signature inside the .ipa. `--upload` sends it with altool when the user has set up an App Store
 Connect API key (`KAKEIBO_ASC_KEY_ID`, `KAKEIBO_ASC_ISSUER_ID`, the .p8 in
 `~/.appstoreconnect/private_keys/`); otherwise the user drags the .ipa into Transporter.
+It builds with the Xcode in `KAKEIBO_XCODE` (default `/Applications/Xcode.app`) and refuses an iOS SDK below
+27.1: built with 27.0, the app leaves a black strip beside the iPhone Duo's vertical bar. .NET for iOS asks for
+Xcode 27.0, so the script turns that check off (`-p:ValidateXcodeVersion=false`).
 
 ## Screenshots
 

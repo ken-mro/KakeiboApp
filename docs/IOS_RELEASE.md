@@ -12,6 +12,7 @@ App Store に iOS 版を出すための手順と、App Store Connect に入れ�
 | 対応 OS | iOS 15.0 以上、iPhone だけ（iPhone Duo を含む。iPad では iPhone 用の表示で動きます） | `KakeiboApp.csproj`、`Platforms/iOS/Info.plist` |
 | アイコン・起動画面 | ぶたの貯金箱のアイコン（1024px を含む）と起動画面 | `Resources/AppIcon`、`Resources/Splash` |
 | 画面の仕組み | iOS 27 で必須の UIScene に対応 | `Platforms/iOS/SceneDelegate.cs`、`Info.plist` |
+| ビルドする Xcode | iOS 27.1 以降の SDK（Xcode 27.1 以降）。27.0 の SDK でビルドすると、iPhone Duo では縦のバーの横が黒い帯になり、画面の幅をすべては使いません。.NET for iOS は Xcode 27.0 を求めるので、`build_ipa.sh` はそのチェックを止めてビルドします（`KAKEIBO_XCODE` で Xcode を選べます。既定は `/Applications/Xcode.app`） | `.claude/skills/store-release/scripts/build_ipa.sh` |
 | Face ID の説明文 | 「パンパン家計簿を開くときの本人確認に Face ID を使います。」 | `Info.plist` |
 | 輸出コンプライアンス | `ITSAppUsesNonExemptEncryption` = false（独自の暗号化なし） | `Info.plist` |
 | プライバシーマニフェスト | トラッキングなし、収集するデータなし。使っている API の理由（ファイルの日時、起動からの時間、空き容量、設定の保存） | `Platforms/iOS/Resources/PrivacyInfo.xcprivacy` |
@@ -58,7 +59,7 @@ App Store に iOS 版を出すための手順と、App Store Connect に入れ�
    bash .claude/skills/store-release/scripts/build_ipa.sh
    ```
 
-   プロファイルと証明書を確かめてからビルドし、IPA の中のバンドル ID・バージョン・配布用の署名を確かめます。`bin/Release/net10.0-ios/ios-arm64/publish/KakeiboApp.ipa` ができます（中身は `dotnet publish KakeiboApp.csproj -f net10.0-ios -c Release -p:CodesignProvision="KakeiboApp App Store"` です）。
+   プロファイルと証明書、Xcode の SDK（27.1 以降）を確かめてからビルドし、IPA の中のバンドル ID・バージョン・SDK・配布用の署名を確かめます。`bin/Release/net10.0-ios/ios-arm64/publish/KakeiboApp.ipa` ができます（中身は `DEVELOPER_DIR` を選んだ Xcode にした `dotnet publish KakeiboApp.csproj -f net10.0-ios -c Release -p:CodesignProvision="KakeiboApp App Store" -p:ValidateXcodeVersion=false` です）。
 4. **アップロードする**：Mac App Store の [Transporter](https://apps.apple.com/jp/app/transporter/id1450874784) に IPA をドラッグして「配信」します。App Store Connect の API キー（「ユーザとアクセス」→「統合」）を作って `~/.appstoreconnect/private_keys/` に置き、`KAKEIBO_ASC_KEY_ID` と `KAKEIBO_ASC_ISSUER_ID` を設定すれば、`build_ipa.sh --upload` でもアップロードできます。数分〜数十分で App Store Connect の「TestFlight」にビルドが出ます。
 5. **TestFlight で確かめる**：実機で起動、使い方、記録の追加、Face ID、バックアップと復元を確認します。シミュレータでは確認できないタップの操作（「＋ つける」のスライド、数字キーボードの「次へ」「完了」）も、ここで確かめます。
 6. **審査に出す**：App Store Connect のバージョンのページでビルドを選び、「審査用に追加」→「審査へ提出」します。
