@@ -25,7 +25,7 @@
 		<Nullable>enable</Nullable>
 
 		<!-- Display name -->
-		<ApplicationTitle>家計簿</ApplicationTitle>
+		<ApplicationTitle>パンパン家計簿</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.kakeiboapp</ApplicationId>
@@ -34,8 +34,8 @@
 		<ApplicationId Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">com.kenmro.kakeiboapp</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>2.13</ApplicationDisplayVersion>
-		<ApplicationVersion>15</ApplicationVersion>
+		<ApplicationDisplayVersion>2.13.1</ApplicationDisplayVersion>
+		<ApplicationVersion>16</ApplicationVersion>
 		<!-- MAUI copies ApplicationDisplayVersion into Version only for Android, iOS and Mac Catalyst, so net10.0 and Windows
 		     stayed at 1.0.0. Visual Studio's restore needs one PackageVersion across all target frameworks (NU1105);
 		     otherwise it reads no frameworks at all and every build fails with NETSDK1005. -->
@@ -43,7 +43,7 @@
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'tizen'">6.5</SupportedOSPlatformVersion>

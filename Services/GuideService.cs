@@ -60,37 +60,39 @@ public class GuideService(SettingPreferences settings)
                 if (touched.Add(host)) await host.SetTouringAsync(true);
                 MoveOverlay(overlay, host.TourRoot);
 
-                var body = step.Body;
-                // A page moved down for the previous step's bubble goes back first, so it scrolls as usual.
-                TourGeometry.Unshift(shifted);
-                var target = await host.PrepareTourTargetAsync(step.Target);
-                if (target is null && step.FallbackTarget is not null)
-                {
-                    target = await host.PrepareTourTargetAsync(step.FallbackTarget);
-                    body = step.FallbackBody ?? body;
-                }
+                var placed = await LayOutAsync(host, step, overlay, shifted, guideName, steps.Count, lastButton, aboveAddButton);
+                var showing = overlay.ShowAsync(placed.Bounds, i, steps.Count, guideName, lastButton, step.Title, placed.Body, host.ShowsSample, aboveAddButton, placed.BubbleAtTop);
 
-                await WaitForSizeAsync(overlay);
-                // Measured against the overlay itself: the page's root grid also spans the status bar, its children do not.
-                var bounds = target is null ? Rect.Zero : await WaitForBoundsAsync(host, target, overlay);
-
-                // A part in the bubble's way: this page has the bubble at the top. The part stays where the page shows it,
-                // and is moved down only as far as it would otherwise be under the bubble.
-                var screen = new Size(overlay.Width, overlay.Height);
-                var bubbleHeight = overlay.BubbleHeight(guideName, steps.Count, lastButton);
-                var bubbleAtTop = target is not null
-                    && TourLayout.MovesBubbleUp(bounds, screen, TourLayout.BubbleTop(screen, bubbleHeight, aboveAddButton), bubbleHeight);
-                if (bubbleAtTop)
+                // A width change (an iPhone Duo opened or closed, a resized window) lays the page out again under the
+                // overlay, so the step is laid out again too. Only the latest change is placed.
+                var layouts = 0;
+                async void Relayout(object? sender, EventArgs e)
                 {
-                    var under = TourLayout.BelowTopBubble(bubbleHeight) - bounds.Y;
-                    if (under > 0)
+                    var mine = ++layouts;
+                    try
                     {
-                        await TourGeometry.MoveDownAsync(target!, under, shifted);
-                        bounds = await WaitForBoundsAsync(host, target!, overlay);
+                        // Let the page finish its own layout at the new size first.
+                        await Task.Delay(200);
+                        if (mine != layouts) return;
+                        var again = await LayOutAsync(host, step, overlay, shifted, guideName, steps.Count, lastButton, aboveAddButton);
+                        if (mine == layouts) overlay.Place(again.Bounds, again.BubbleAtTop);
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine(ex);
                     }
                 }
-
-                var choice = await overlay.ShowAsync(bounds, i, steps.Count, guideName, lastButton, step.Title, body, host.ShowsSample, aboveAddButton, bubbleAtTop);
+                overlay.Resized += Relayout;
+                TourChoice choice;
+                try
+                {
+                    choice = await showing;
+                }
+                finally
+                {
+                    overlay.Resized -= Relayout;
+                    layouts++;
+                }
                 overlay.Hide();
                 if (choice == TourChoice.Skip) break;
                 direction = choice == TourChoice.Back ? -1 : 1;
@@ -116,6 +118,45 @@ public class GuideService(SettingPreferences settings)
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Scrolls the step's part into view and works out where the overlay outlines it and where the bubble goes, at the
+    /// overlay's current size. Returns the text to show: the fallback's when the part is not on screen.
+    /// </summary>
+    static async Task<(Rect Bounds, bool BubbleAtTop, string Body)> LayOutAsync(ITourHost host, TourStep step, TourOverlay overlay,
+        ISet<ScrollView> shifted, string guideName, int count, string lastButton, bool aboveAddButton)
+    {
+        var body = step.Body;
+        // A page moved down for the previous step's bubble goes back first, so it scrolls as usual.
+        TourGeometry.Unshift(shifted);
+        var target = await host.PrepareTourTargetAsync(step.Target);
+        if (target is null && step.FallbackTarget is not null)
+        {
+            target = await host.PrepareTourTargetAsync(step.FallbackTarget);
+            body = step.FallbackBody ?? body;
+        }
+
+        await WaitForSizeAsync(overlay);
+        // Measured against the overlay itself: the page's root grid also spans the status bar, its children do not.
+        var bounds = target is null ? Rect.Zero : await WaitForBoundsAsync(host, target, overlay);
+
+        // A part in the bubble's way: this page has the bubble at the top. The part stays where the page shows it,
+        // and is moved down only as far as it would otherwise be under the bubble.
+        var screen = new Size(overlay.Width, overlay.Height);
+        var bubbleHeight = overlay.BubbleHeight(guideName, count, lastButton);
+        var bubbleAtTop = target is not null
+            && TourLayout.MovesBubbleUp(bounds, screen, TourLayout.BubbleTop(screen, bubbleHeight, aboveAddButton), bubbleHeight);
+        if (bubbleAtTop)
+        {
+            var under = TourLayout.BelowTopBubble(bubbleHeight) - bounds.Y;
+            if (under > 0)
+            {
+                await TourGeometry.MoveDownAsync(target!, under, shifted);
+                bounds = await WaitForBoundsAsync(host, target!, overlay);
+            }
+        }
+        return (bounds, bubbleAtTop, body);
     }
 
     static async Task<ITourHost?> OpenAsync(string route)
