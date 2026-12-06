@@ -9,7 +9,8 @@ public enum TourChoice { Next, Back, Skip }
 /// Dims the page except one rounded hole around the part being explained and the tab bar, and shows a bubble
 /// with the explanation, スキップ, 戻る and 次へ in a fixed place above the tab bar, or at the top of the screen for a
 /// part too tall to fit above it (<see cref="TourLayout"/>).
-/// Laid over a page's root Grid by <see cref="Services.GuideService"/>.
+/// Laid over a page's root Grid by <see cref="Services.GuideService"/>. When its size changes while a step is shown
+/// (an iPhone Duo opened or closed, a window resized), it raises <see cref="Resized"/> so the step is laid out again.
 /// </summary>
 public class TourOverlay : Grid, IDrawable
 {
@@ -27,6 +28,14 @@ public class TourOverlay : Grid, IDrawable
     TaskCompletionSource<TourChoice>? _choice;
     IReadOnlyList<(string Title, string Body)> _texts = [];
     double _bubbleHeight;
+    bool _aboveAddButton;
+    Size _laidOutFor;
+    // How far the window reaches past the overlay's left and right edges (the safe area beside the iPhone Duo's
+    // vertical bar, or beside the Dynamic Island in landscape). The dim covers it too; top and bottom stay as they are.
+    Thickness _outside;
+
+    /// <summary>The overlay's size changed while a step is shown: lay the step out again and call <see cref="Place"/>.</summary>
+    public event EventHandler? Resized;
 
     public TourOverlay()
     {
@@ -94,6 +103,20 @@ public class TourOverlay : Grid, IDrawable
 
         Children.Add(_dim);
         Children.Add(_bubble);
+        SizeChanged += OnSizeChanged;
+    }
+
+    void OnSizeChanged(object? sender, EventArgs e)
+    {
+        if (Width <= 0 || Height <= 0 || new Size(Width, Height) == _laidOutFor) return;
+        // The texts wrap differently at another width.
+        _bubbleHeight = 0;
+        if (_choice is null) return;
+        // Until the step is laid out again, dim the whole page rather than outline where the part used to be.
+        _hole = Rect.Zero;
+        _dimmed = TourLayout.Dimmed(new Size(Width, Height));
+        _dim.Invalidate();
+        Resized?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
@@ -108,6 +131,8 @@ public class TourOverlay : Grid, IDrawable
 
     double MeasureBubble(string counter, string next)
     {
+        // A step may be on screen (laid out again after a resize): put its texts back afterwards.
+        var shown = (_counter.Text, _next.Text, _title.Text, _body.Text, _back.IsVisible, _sample.IsVisible, _bubble.HeightRequest);
         _bubble.HeightRequest = -1;
         _counter.Text = counter;
         _next.Text = next;
@@ -121,6 +146,7 @@ public class TourOverlay : Grid, IDrawable
             // Measure the bubble alone (its Margin is horizontal only).
             height = Math.Max(height, _bubble.Measure(Width, double.PositiveInfinity).Height);
         }
+        (_counter.Text, _next.Text, _title.Text, _body.Text, _back.IsVisible, _sample.IsVisible, _bubble.HeightRequest) = shown;
         return height;
     }
 
@@ -147,22 +173,48 @@ public class TourOverlay : Grid, IDrawable
         _body.Text = body;
         _next.Text = index == count - 1 ? lastButton : "次へ";
         _back.IsVisible = index > 0;
+        _aboveAddButton = aboveAddButton;
 
-        var screen = new Size(Width, Height);
-        // Fixed height, placed with TranslationY.
-        var bubbleHeight = Math.Max(_bubbleHeight, _bubble.Measure(Width, double.PositiveInfinity).Height);
-        _bubble.HeightRequest = bubbleHeight;
-        var bubbleTop = bubbleAtTop ? TourLayout.TopBubbleTop : TourLayout.BubbleTop(screen, bubbleHeight, aboveAddButton);
-        _bubble.TranslationY = bubbleTop;
-        _dimmed = TourLayout.Dimmed(screen);
-        _hole = target.Width > 0 && target.Height > 0 ? TourLayout.Highlight(target, screen) : Rect.Zero;
-        _dim.Invalidate();
+        Place(target, bubbleAtTop);
         Opacity = 1;
         InputTransparent = false;
 
         SemanticScreenReader.Default.Announce($"{_counter.Text}。{(showsSample ? TourSample.Notice + "。" : string.Empty)}{title}。{body}");
         _choice = new TaskCompletionSource<TourChoice>();
         return _choice.Task;
+    }
+
+    /// <summary>
+    /// Puts the bubble and the outline for the shown step at the overlay's current size. Before a step is shown
+    /// <see cref="BubbleHeight"/> must have been measured at this size (GuideService does it to place the step).
+    /// </summary>
+    public void Place(Rect target, bool bubbleAtTop)
+    {
+        var screen = new Size(Width, Height);
+        _laidOutFor = screen;
+        // Fixed height, placed with TranslationY. Measured without the height it was given at the last size.
+        _bubble.HeightRequest = -1;
+        var bubbleHeight = Math.Max(_bubbleHeight, _bubble.Measure(Width, double.PositiveInfinity).Height);
+        _bubble.HeightRequest = bubbleHeight;
+        _bubble.TranslationY = bubbleAtTop ? TourLayout.TopBubbleTop : TourLayout.BubbleTop(screen, bubbleHeight, _aboveAddButton);
+        _dimmed = TourLayout.Dimmed(screen);
+        _hole = target.Width > 0 && target.Height > 0 ? TourLayout.Highlight(target, screen) : Rect.Zero;
+        _outside = Outside();
+        _dim.Margin = new Thickness(-_outside.Left, 0, -_outside.Right, 0);
+        _dim.Invalidate();
+    }
+
+    /// <summary>How far the window reaches past the overlay's left and right edges.</summary>
+    Thickness Outside()
+    {
+#if IOS || MACCATALYST
+        if (Handler?.PlatformView is UIKit.UIView view && view.Window is UIKit.UIWindow window)
+        {
+            var r = view.ConvertRectToView(view.Bounds, window);
+            return new Thickness(Math.Max(0, r.X), 0, Math.Max(0, window.Bounds.Width - r.Right), 0);
+        }
+#endif
+        return default;
     }
 
     /// <summary>Hides the overlay while the next step's screen opens, so the old bubble cannot be tapped.</summary>
@@ -176,9 +228,13 @@ public class TourOverlay : Grid, IDrawable
 
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
-        var hole = new RectF((float)_hole.X, (float)_hole.Y, (float)_hole.Width, (float)_hole.Height);
+        // The dim view reaches _outside past the overlay's sides, so the overlay's coordinates are moved by that much.
+        var dx = (float)_outside.Left;
+        var hole = _hole.Width > 0 && _hole.Height > 0
+            ? new RectF((float)_hole.X + dx, (float)_hole.Y, (float)_hole.Width, (float)_hole.Height)
+            : RectF.Zero;
         var path = new PathF();
-        path.AppendRectangle(new RectF((float)_dimmed.X, (float)_dimmed.Y, (float)_dimmed.Width, (float)_dimmed.Height));
+        path.AppendRectangle(new RectF(0, 0, (float)(_dimmed.Width + _outside.Left + _outside.Right), (float)_dimmed.Height));
         if (!hole.IsEmpty) path.AppendRoundedRectangle(hole, 20);
         canvas.FillColor = ThemeTokens.Get("TourScrim");
         canvas.FillPath(path, WindingMode.EvenOdd);
